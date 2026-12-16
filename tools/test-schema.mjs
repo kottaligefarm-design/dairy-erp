@@ -39,6 +39,12 @@ async function fails(uid, sql, params, re) {
   if (re) assert.match(err.message, re);
 }
 
+async function fails2(sql, re) {      // expects failure for the CURRENT session role
+  let err; try { await db.query(sql); } catch (e) { err = e; }
+  assert.ok(err, 'expected failure: ' + sql);
+  if (re) assert.match(err.message, re);
+}
+
 // ---- fixtures (as superuser)
 const [{ id: farm }] = await q(`insert into farms(name) values ('Test Farm') returning id`);
 const [{ id: farm2 }] = await q(`insert into farms(name) values ('Other Farm') returning id`);
@@ -252,6 +258,73 @@ await test('recurring expenses generate once per due month', async () => {
   const n = (await q(`select run_recurring_expenses('2026-12-16') n`))[0].n;
   assert.equal(n, 2);       // 1 Nov and 1 Dec
   assert.equal((await q(`select run_recurring_expenses('2026-12-16') n`))[0].n, 0);
+});
+
+await test('stage 2: alert -> PO -> owner approval -> partial then full delivery -> payments -> statuses', async () => {
+  // bring fodder below minimum again: current stock is below 150 from earlier consumption test
+  const alert = (await q(`select id from stock_alerts where item_id=$1 and status='open'`, [invItem]))[0];
+  assert.ok(alert, 'open alert expected');
+  let po, sup, pur1, pur2;
+  await as(U.manager, async () => {
+    sup = (await q(`select id from suppliers where farm_id=$1 limit 1`, [farm]))[0]?.id;
+    await q(`update inventory_items set preferred_supplier_id=$2 where id=$1`, [invItem, sup]);
+    po = (await q(`select create_po_from_alert($1) id`, [alert.id]))[0].id;
+    const items = await q(`select ordered_qty::float q, est_unit_price::float p from purchase_order_items where po_id=$1`, [po]);
+    assert.equal(items[0].q, 500);
+    assert.equal(items[0].p, 13);                                     // last landed price
+  });
+  await fails(U.manager, `select create_po_from_alert($1)`, [alert.id], /already exists/);
+  await fails(U.manager, `select create_purchase_from_po($1)`, [po], /approved first/);
+  await as(U.owner, async () => { await q(`update purchase_orders set status='approved' where id=$1`, [po]); });
+
+  await as(U.accountant, async () => {
+    pur1 = (await q(`select create_purchase_from_po($1) id`, [po]))[0].id;
+    await q(`update purchase_items set quantity=300, unit_price=11 where purchase_id=$1`, [pur1]);   // partial delivery
+    await q(`update purchases set shipping_cost=300 where id=$1`, [pur1]);
+    await q(`select receive_purchase($1)`, [pur1]);
+    assert.equal((await q(`select status from purchase_orders where id=$1`, [po]))[0].status, 'partial');
+    await fails2(`update purchase_items set quantity=1 where purchase_id='${pur1}'`, /already received/);
+    pur2 = (await q(`select create_purchase_from_po($1) id`, [po]))[0].id;
+    assert.equal((await q(`select quantity::float q from purchase_items where purchase_id=$1`, [pur2]))[0].q, 200);
+    await q(`select receive_purchase($1)`, [pur2]);
+    assert.equal((await q(`select status from purchase_orders where id=$1`, [po]))[0].status, 'received');
+
+    // landed cost of pur1 = 300*11 + 300 = 3600; pay in two parts
+    await q(`insert into payments(farm_id,direction,supplier_id,purchase_id,payment_date,amount) values ($1,'out',$2,$3,'2026-12-16',1000)`, [farm, sup, pur1]);
+    assert.equal((await q(`select payment_status s from purchases where id=$1`, [pur1]))[0].s, 'partial');
+    await fails2(`insert into payments(farm_id,direction,supplier_id,purchase_id,payment_date,amount) values ('${farm}','out','${sup}','${pur1}','2026-12-16',9999)`, /exceeds/);
+    await q(`insert into payments(farm_id,direction,supplier_id,purchase_id,payment_date,amount) values ($1,'out',$2,$3,'2026-12-16',2600)`, [farm, sup, pur1]);
+    assert.equal((await q(`select payment_status s from purchases where id=$1`, [pur1]))[0].s, 'paid');
+    const bal = (await q(`select billed::float b, paid::float p, outstanding::float o from v_supplier_balances where supplier_id=$1`, [sup]))[0];
+    assert.equal(bal.p, 3600);
+    assert.ok(bal.o > 0 && Math.abs(bal.b - bal.p - bal.o) < 0.01);   // pur2 still unpaid
+  });
+  assert.equal((await q(`select 1 from stock_alerts where item_id=$1 and status='open'`, [invItem])).length, 0, 'alert resolved by delivery');
+});
+
+await test('stage 2: customer receipts update sale status; monthly P&L and cash flow', async () => {
+  await as(U.accountant, async () => {
+    const sale = (await q(`select id, net_amount::float n from milk_sales where customer_id=$1`, [cust2]))[0];   // KMF: 10 x 42 - 20 = 400
+    assert.equal(sale.n, 400);
+    await q(`insert into payments(farm_id,direction,customer_id,milk_sale_id,payment_date,amount) values ($1,'in',$2,$3,'2026-12-16',150)`, [farm, cust2, sale.id]);
+    assert.equal((await q(`select payment_status s from milk_sales where id=$1`, [sale.id]))[0].s, 'partial');
+    const cb = (await q(`select outstanding::float o from v_customer_balances where customer_id=$1`, [cust2]))[0];
+    assert.equal(cb.o, 250);
+    const m = (await q(`select * from v_monthly_summary where month='2026-12-01'`))[0];
+    assert.equal(+m.milk_revenue, 520);
+    assert.equal(+m.other_expenses, 300 + 12000);                       // wages + December salary run from recurring test
+    const c = (await q(`select * from v_monthly_cash where month='2026-12-01'`))[0];
+    assert.equal(+c.receipts, 150);
+    assert.equal(+c.supplier_payments, 3600);
+    assert.ok(+c.expenses_paid >= 300 + 5000 + 90000);                  // cash out includes fodder expense and machinery
+    const brk = await q(`select category, counted_in_operating from v_expense_breakdown where month='2026-12-01'`);
+    assert.equal(brk.find(b => b.category === 'Dry fodder').counted_in_operating, false);
+    assert.equal(brk.find(b => b.category === 'Daily wages').counted_in_operating, true);
+  });
+  await as(U.manager, async () => {
+    assert.equal((await q(`select * from v_monthly_summary`)).length, 0);
+    assert.equal((await q(`select * from v_monthly_cash`)).length, 0);
+  });
 });
 
 console.log(`\n${passed} passed${process.exitCode ? ', with failures' : ''}`);

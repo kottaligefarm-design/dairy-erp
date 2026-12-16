@@ -2,7 +2,7 @@
 
 ## 1. Supabase project
 1. Create a project at supabase.com (choose the Mumbai region).
-2. Apply the migrations in `supabase/migrations` in order (0001 to 0007):
+2. Apply the migrations in `supabase/migrations` in order (0001 to 0009):
    - With the CLI: `supabase link --project-ref <ref>` then `supabase db push`.
    - Or paste each file into the SQL editor, in order.
 3. In Authentication > Users, add 4 users (owner, manager, worker, accountant) with email and password.
@@ -30,3 +30,18 @@ This applies all migrations to an in-memory PostgreSQL and runs the business-rul
 - Manual expenses in "Feed and fodder" categories are listed but excluded from operating profit (no double counting).
 - Machinery purchase category is capital and excluded from operating profit.
 - Stock ledger and audit log cannot be edited or deleted. Corrections are new rows.
+
+## Order of one-time SQL
+1. Migrations 0001 to 0009.
+2. `supabase/seed_farm.sql` (farm, user profiles, the two buyers).
+3. `supabase/import_cows.sql` (first batch of 12 cows).
+
+## Stage 2 workflow (web)
+1. Low stock opens an alert (Orders page, and the dashboard).
+2. Manager or accountant clicks "Create order" on the alert. It is prefilled with the suggested quantity.
+3. Only the owner can approve the order.
+4. "Record purchase" creates a draft purchase from the order. Edit quantities and prices for a partial delivery, enter shipping, loading, GST and discount.
+5. "Receive goods" adds stock at landed cost and updates the order (partial or received).
+6. "Pay" on the purchase records supplier payments. Status moves pending, partial, paid. Overpayment is rejected.
+7. Milk buyers: "Receive payment" on a sale does the same for customer money.
+8. Reports page: monthly profit and loss (accrual) and monthly cash flow side by side.

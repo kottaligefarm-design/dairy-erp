@@ -15,6 +15,10 @@ const NAV: { href: string; key: TKey; perm: string }[] = [
   { href: '/inventory', key: 'inventory', perm: 'inventory.view' },
   { href: '/sales', key: 'sales', perm: 'sales.view' },
   { href: '/expenses', key: 'expenses', perm: 'expenses.view' },
+  { href: '/purchases', key: 'purchases', perm: 'purchases.view' },
+  { href: '/orders', key: 'orders', perm: 'purchases.view' },
+  { href: '/suppliers', key: 'suppliers', perm: 'purchases.view' },
+  { href: '/reports', key: 'reports', perm: 'finance.view' },
 ];
 
 export function Shell({ children }: { children: ReactNode }) {
