@@ -2,7 +2,7 @@
 
 ## 1. Supabase project
 1. Create a project at supabase.com (choose the Mumbai region).
-2. Apply the migrations in `supabase/migrations` in order (0001 to 0009):
+2. Apply the migrations in `supabase/migrations` in order (0001 to 0010):
    - With the CLI: `supabase link --project-ref <ref>` then `supabase db push`.
    - Or paste each file into the SQL editor, in order.
 3. In Authentication > Users, add 4 users (owner, manager, worker, accountant) with email and password.
@@ -32,7 +32,7 @@ This applies all migrations to an in-memory PostgreSQL and runs the business-rul
 - Stock ledger and audit log cannot be edited or deleted. Corrections are new rows.
 
 ## Order of one-time SQL
-1. Migrations 0001 to 0009.
+1. Migrations 0001 to 0010.
 2. `supabase/seed_farm.sql` (farm, user profiles, the two buyers).
 3. `supabase/import_cows.sql` (first batch of 12 cows).
 
@@ -45,3 +45,9 @@ This applies all migrations to an in-memory PostgreSQL and runs the business-rul
 6. "Pay" on the purchase records supplier payments. Status moves pending, partial, paid. Overpayment is rejected.
 7. Milk buyers: "Receive payment" on a sale does the same for customer money.
 8. Reports page: monthly profit and loss (accrual) and monthly cash flow side by side.
+
+## Breeding, machinery, files, exports
+- Breeding page: recording an insemination creates a pending pregnancy check (due in 45 days, calving expected in 283 days). Confirm or reject the check, then record calving; ticking "Create calf record" adds the calf linked to its mother.
+- Machinery page: logging a service updates last/next service dates and posts the cost as a "Machine servicing" expense automatically. Do not enter that cost again on the Expenses page.
+- Receipt and invoice photos and cow photos go to private Supabase Storage buckets (`receipts`, `cow-photos`, created by migration 0010) under the farm's folder. Viewing uses 5-minute signed links.
+- Excel export is on cows, inventory, sales, expenses, purchases, breeding and reports. PDF: use "PDF / Print" on Reports and choose "Save as PDF" in the browser (this keeps Kannada text correct).

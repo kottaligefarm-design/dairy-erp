@@ -7,6 +7,7 @@ import { supabase } from '@/lib/supabase';
 import { useAsync, ok } from '@/lib/useAsync';
 import { COW_STATUSES, type Cow, type CowStatus } from '@/lib/types';
 import { Field, Msg } from '@/components/ui';
+import { exportXlsx } from '@/lib/export';
 
 export default function CowsPage() {
   const { me, can } = useAuth();
@@ -40,7 +41,11 @@ export default function CowsPage() {
   const shown = (cows ?? []).filter(c => filter === 'all' || c.status === filter);
   return (
     <>
-      <h2>{t('cows')} ({shown.length})</h2>
+      <div className="row"><h2 style={{ margin: 0 }}>{t('cows')} ({shown.length})</h2>
+        <button className="link" onClick={() => exportXlsx('cows', [{ name: 'Cows', rows: shown, columns: [
+          { header: 'Cow ID', value: r => r.cow_code }, { header: 'Name', value: r => r.name }, { header: 'Breed', value: r => r.breed },
+          { header: 'Ear tag', value: r => r.ear_tag }, { header: 'Status', value: r => r.status }, { header: 'Date of birth', value: r => r.date_of_birth },
+          { header: 'Lactation', value: r => r.lactation_no }, { header: 'Notes', value: r => r.notes }] }])}>{t('export_excel')}</button></div>
       <Msg error={error ?? err} />
       {canWrite && (
         <form className="card form" onSubmit={add}>

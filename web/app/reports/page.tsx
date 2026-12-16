@@ -5,6 +5,7 @@ import { supabase } from '@/lib/supabase';
 import { useAsync, ok } from '@/lib/useAsync';
 import { inr, num } from '@/lib/format';
 import { Msg } from '@/components/ui';
+import { exportXlsx } from '@/lib/export';
 
 type M = { month: string; milk_litres: number; milk_revenue: number; feed_cost: number; other_expenses: number; total_expenses: number;
            operating_profit: number; cost_per_litre: number | null; profit_per_litre: number | null };
@@ -29,7 +30,21 @@ export default function ReportsPage() {
 
   return (
     <>
-      <h2>{t('reports')}</h2>
+      <div className="row"><h2 style={{ margin: 0 }}>{t('reports')}</h2>
+        <button className="link" onClick={() => exportXlsx('farm-report', [
+          { name: 'Monthly P&L', rows: data.m, columns: [
+            { header: 'Month', value: r => r.month }, { header: 'Litres', value: r => Number(r.milk_litres) }, { header: 'Revenue', value: r => Number(r.milk_revenue) },
+            { header: 'Feed consumed', value: r => Number(r.feed_cost) }, { header: 'Other expenses', value: r => Number(r.other_expenses) },
+            { header: 'Operating profit', value: r => Number(r.operating_profit) }, { header: 'Cost/litre', value: r => r.cost_per_litre != null ? Number(r.cost_per_litre) : null },
+            { header: 'Profit/litre', value: r => r.profit_per_litre != null ? Number(r.profit_per_litre) : null }] },
+          { name: 'Cash flow', rows: data.c, columns: [
+            { header: 'Month', value: r => r.month }, { header: 'Receipts', value: r => Number(r.receipts) }, { header: 'Supplier payments', value: r => Number(r.supplier_payments) },
+            { header: 'Expenses paid', value: r => Number(r.expenses_paid) }, { header: 'Net cash', value: r => Number(r.net_cash) }] },
+          { name: 'Expense breakdown', rows: data.b, columns: [
+            { header: 'Month', value: r => r.month }, { header: 'Group', value: r => r.group_name }, { header: 'Category', value: r => r.category },
+            { header: 'Amount', value: r => Number(r.amount) }, { header: 'In operating profit', value: r => r.counted_in_operating ? 'Yes' : 'No' }] },
+        ])}>{t('export_excel')}</button>
+        <button className="link" onClick={() => window.print()}>{t('print_pdf')}</button></div>
       <p className="muted">{t('accrual_note')}</p>
       <div className="card">
         <table>

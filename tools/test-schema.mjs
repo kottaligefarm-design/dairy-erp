@@ -327,4 +327,43 @@ await test('stage 2: customer receipts update sale status; monthly P&L and cash 
   });
 });
 
+await test('breeding: insemination -> pending check -> confirm -> calving creates calf and updates cow', async () => {
+  await as(U.worker, async () => {
+    const r = await db.query(`insert into insemination_records(farm_id,cow_id,insemination_date,method) values ($1,$2,'2026-10-01','artificial')`, [farm, cow2]).catch(e => e);
+    assert.ok(r instanceof Error, 'worker may not record insemination');
+  });
+  let pr;
+  await as(U.manager, async () => {
+    await q(`insert into insemination_records(farm_id,cow_id,insemination_date,method,bull_semen_details) values ($1,$2,'2026-10-01','artificial','HF bull 123')`, [farm, cow2]);
+    pr = (await q(`select id, status, to_char(confirmation_due_date,'YYYY-MM-DD') d from pregnancy_records where cow_id=$1`, [cow2]))[0];
+    assert.equal(pr.status, 'pending');
+    assert.equal(pr.d, '2026-11-15');
+    const due = await q(`select * from v_upcoming_breeding where cow_id=$1`, [cow2]);
+    assert.equal(due.length, 1);
+    await q(`select confirm_pregnancy($1, true, '2026-11-20')`, [pr.id]);
+    await fails2(`select confirm_pregnancy('${pr.id}', false)`, /already recorded/);
+    const before = (await q(`select lactation_no n from cows where id=$1`, [cow2]))[0].n;
+    await q(`select record_calving($1,'2027-07-10','live_birth',$2,true,'female',28)`, [cow2, pr.id]);
+    assert.equal((await q(`select status from pregnancy_records where id=$1`, [pr.id]))[0].status, 'calved');
+    assert.equal((await q(`select lactation_no n from cows where id=$1`, [cow2]))[0].n, before + 1);
+    const calf = (await q(`select sire_details s, mother_cow_id m from calves where date_of_birth='2027-07-10'`))[0];
+    assert.equal(calf.s, 'HF bull 123');
+    assert.equal(calf.m, cow2);
+    await fails2(`select record_calving('${cow2}','2027-07-11','stillbirth',null,true,'male')`, /live birth/);
+  });
+});
+
+await test('assets: servicing posts one expense and schedules the next service', async () => {
+  await as(U.manager, async () => {
+    const [{ id: a }] = await q(`insert into assets(farm_id,name,service_interval_days) values ($1,'Milking machine',90) returning id`, [farm]);
+    await q(`insert into asset_maintenance(farm_id,asset_id,service_date,description,cost,performed_by) values ($1,$2,'2026-12-10','Pulsator replaced',1500,'Raju Mechanic')`, [farm, a]);
+    const e = await q(`select amount::float a, asset_id from expenses where asset_id=$1`, [a]);
+    assert.equal(e.length, 1);
+    assert.equal(e[0].a, 1500);
+    const as_ = (await q(`select to_char(next_service_date,'YYYY-MM-DD') n from assets where id=$1`, [a]))[0];
+    assert.equal(as_.n, '2027-03-10');
+    assert.equal((await q(`select * from v_asset_service_due where asset_id=$1`, [a])).length, 1);
+  });
+});
+
 console.log(`\n${passed} passed${process.exitCode ? ', with failures' : ''}`);

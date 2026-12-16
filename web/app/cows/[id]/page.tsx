@@ -7,6 +7,8 @@ import { useAsync, ok } from '@/lib/useAsync';
 import { addDays, num, shortDate, today } from '@/lib/format';
 import type { Cow } from '@/lib/types';
 import { Kpi, Msg } from '@/components/ui';
+import { FileAttach, SignedImg } from '@/components/Files';
+import { useAuth } from '@/lib/auth';
 
 type Prod = { production_date: string; morning_litres: number; evening_litres: number; extra_litres: number; total_litres: number };
 type Hist = { id: string; old_status: string | null; new_status: string; changed_at: string };
@@ -14,7 +16,8 @@ type Hist = { id: string; old_status: string | null; new_status: string; changed
 export default function CowProfile({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const { t } = useT();
-  const { data, error } = useAsync(async () => {
+  const { can } = useAuth();
+  const { data, error, reload } = useAsync(async () => {
     const [cow, prod, hist] = await Promise.all([
       supabase.from('cows').select('*').eq('id', id).single(),
       supabase.from('milk_production').select('production_date,morning_litres,evening_litres,extra_litres,total_litres')
@@ -34,6 +37,11 @@ export default function CowProfile({ params }: { params: Promise<{ id: string }>
   return (
     <>
       <h2>{cow.cow_code} · {cow.name}</h2>
+      <div className="row">
+        <SignedImg bucket="cow-photos" path={(cow as Cow & { photo_path?: string | null }).photo_path ?? null} />
+        {can('cows.write') && <FileAttach bucket="cow-photos" label={t('cow_photo')} onUploaded={async p => {
+          await supabase.from('cows').update({ photo_path: p }).eq('id', id); reload(); }} />}
+      </div>
       <div className="grid">
         <Kpi label={t('status')} value={t(('st_' + cow.status) as TKey)} />
         <Kpi label={t('breed')} value={cow.breed ?? '—'} />

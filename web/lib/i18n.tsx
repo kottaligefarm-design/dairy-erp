@@ -171,6 +171,23 @@ const dict = {
     kn: 'ಲಾಭ = ಹಾಲಿನ ಆದಾಯ − ಬಳಸಿದ ಆಹಾರದ ವೆಚ್ಚ − ಇತರ ಖರ್ಚು. ಆಹಾರ ಖರೀದಿ ಖರ್ಚಲ್ಲ, ದಾಸ್ತಾನು.',
     en: 'Profit = milk revenue − feed consumed − other expenses. Buying feed adds stock; it is not an expense.',
   },
+  // web gaps
+  breeding: { kn: 'ಗರ್ಭಧಾರಣೆ / ಕೃತಕ ಗರ್ಭಧಾರಣೆ', en: 'Breeding' },
+  assets: { kn: 'ಯಂತ್ರೋಪಕರಣಗಳು', en: 'Machinery' },
+  add_insemination: { kn: 'ಗರ್ಭಧಾರಣೆ ದಾಖಲಿಸಿ', en: 'Record insemination' },
+  confirmation_due: { kn: 'ಗರ್ಭ ಪರೀಕ್ಷೆ ಬಾಕಿ', en: 'Pregnancy check due' },
+  expected_calving: { kn: 'ನಿರೀಕ್ಷಿತ ಈಯುವ ದಿನಾಂಕ', en: 'Expected calving' },
+  pregnant_yes: { kn: 'ಗರ್ಭಿಣಿ', en: 'Pregnant' },
+  pregnant_no: { kn: 'ಗರ್ಭಿಣಿ ಅಲ್ಲ', en: 'Not pregnant' },
+  record_calving: { kn: 'ಈಯುವಿಕೆ ದಾಖಲಿಸಿ', en: 'Record calving' },
+  create_calf: { kn: 'ಕರುವಿನ ದಾಖಲೆ ರಚಿಸಿ', en: 'Create calf record' },
+  log_service: { kn: 'ಸರ್ವಿಸ್ ದಾಖಲಿಸಿ', en: 'Log service' },
+  service_expense_note: { kn: 'ಸರ್ವಿಸ್ ವೆಚ್ಚ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಖರ್ಚಿಗೆ ಸೇರುತ್ತದೆ; ಮತ್ತೆ ಖರ್ಚು ನಮೂದಿಸಬೇಡಿ.', en: 'The service cost is added to expenses automatically. Do not enter it again.' },
+  attach_receipt: { kn: 'ರಸೀದಿ ಫೋಟೋ', en: 'Receipt photo' },
+  attach_invoice: { kn: 'ಇನ್‌ವಾಯ್ಸ್ ಫೋಟೋ', en: 'Invoice photo' },
+  cow_photo: { kn: 'ಹಸುವಿನ ಫೋಟೋ', en: 'Cow photo' },
+  export_excel: { kn: 'Excel ಗೆ ರಫ್ತು', en: 'Export to Excel' },
+  print_pdf: { kn: 'PDF / ಪ್ರಿಂಟ್', en: 'PDF / Print' },
   error: { kn: 'ದೋಷ', en: 'Error' },
 } as const;
 

@@ -43,3 +43,10 @@ button:disabled { opacity:.6; cursor:default; }
   .nav-foot { margin:0; flex-direction:row; align-items:center; width:100%; }
   .main { padding:12px; }
 }
+@media print {
+  .nav, button, .row select, form { display: none !important; }
+  .shell { display: block; }
+  .main { padding: 0; max-width: none; }
+  .card { break-inside: avoid; border: 1px solid #999; }
+  body { background: #fff; }
+}

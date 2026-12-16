@@ -6,10 +6,12 @@ import { supabase } from '@/lib/supabase';
 import { useAsync, ok } from '@/lib/useAsync';
 import { inr, num, today } from '@/lib/format';
 import { Field, Msg } from '@/components/ui';
+import { FileAttach, FileLink } from '@/components/Files';
+import { exportXlsx } from '@/lib/export';
 
 type Item = { id: string; name: string; unit: string; kind: string };
 type Sup = { id: string; name: string };
-type Pur = { id: string; purchase_no: string; purchase_date: string; status: string; payment_status: string; invoice_no: string | null; suppliers: { name: string } | null };
+type Pur = { id: string; purchase_no: string; purchase_date: string; status: string; payment_status: string; invoice_no: string | null; invoice_path: string | null; suppliers: { name: string } | null };
 type Landed = { purchase_id: string; items_total: number; landed_total: number };
 type Line = { item_id: string; qty: string; price: string };
 
@@ -19,13 +21,14 @@ export default function PurchasesPage() {
   const { me, can } = useAuth();
   const { t } = useT();
   const [err, setErr] = useState<string | null>(null);
+  const [invoice, setInvoice] = useState<string | null>(null);
   const [lines, setLines] = useState<Line[]>([{ item_id: '', qty: '', price: '' }]);
   const [extra, setExtra] = useState({ shipping: '', loading: '', other: '', gst: '', discount: '' });
   const { data, error, reload } = useAsync(async () => {
     const [items, sups, purs, landed] = await Promise.all([
       supabase.from('inventory_items').select('id,name,unit,kind').is('deleted_at', null).order('name'),
       supabase.from('suppliers').select('id,name').is('deleted_at', null).order('name'),
-      supabase.from('purchases').select('id,purchase_no,purchase_date,status,payment_status,invoice_no, suppliers(name)')
+      supabase.from('purchases').select('id,purchase_no,purchase_date,status,payment_status,invoice_no,invoice_path, suppliers(name)')
         .is('deleted_at', null).order('created_at', { ascending: false }).limit(50),
       supabase.from('purchase_landed_cost').select('purchase_id,items_total,landed_total'),
     ]);
@@ -44,7 +47,7 @@ export default function PurchasesPage() {
     const valid = lines.filter(l => l.item_id && n(l.qty) > 0);
     if (valid.length === 0) return setErr('Add at least one item');
     const { data: p, error } = await supabase.from('purchases').insert({
-      farm_id: me!.farmId, supplier_id: f.get('supplier') || null, purchase_date: f.get('date'), invoice_no: f.get('invoice') || null,
+      farm_id: me!.farmId, supplier_id: f.get('supplier') || null, purchase_date: f.get('date'), invoice_no: f.get('invoice') || null, invoice_path: invoice,
       shipping_cost: n(extra.shipping), loading_charges: n(extra.loading), other_charges: n(extra.other),
       gst_amount: n(extra.gst), discount: n(extra.discount),
     }).select('id').single();
@@ -56,7 +59,7 @@ export default function PurchasesPage() {
     });
     const r = await supabase.from('purchase_items').insert(rows);
     if (r.error) return setErr(r.error.message);
-    setErr(null); setLines([{ item_id: '', qty: '', price: '' }]); setExtra({ shipping: '', loading: '', other: '', gst: '', discount: '' });
+    setErr(null); setInvoice(null); setLines([{ item_id: '', qty: '', price: '' }]); setExtra({ shipping: '', loading: '', other: '', gst: '', discount: '' });
     (e.target as HTMLFormElement).reset(); reload();
   }
 
@@ -78,7 +81,12 @@ export default function PurchasesPage() {
 
   return (
     <>
-      <h2>{t('purchases')}</h2>
+      <div className="row"><h2 style={{ margin: 0 }}>{t('purchases')}</h2>
+        <button className="link" onClick={() => exportXlsx('purchases', [{ name: 'Purchases', rows: data?.purs ?? [], columns: [
+          { header: 'No', value: r => r.purchase_no }, { header: 'Date', value: r => r.purchase_date }, { header: 'Supplier', value: r => r.suppliers?.name },
+          { header: 'Invoice', value: r => r.invoice_no }, { header: 'Items total', value: r => Number(data?.landed.find(l => l.purchase_id === r.id)?.items_total ?? 0) },
+          { header: 'Landed cost', value: r => Number(data?.landed.find(l => l.purchase_id === r.id)?.landed_total ?? 0) },
+          { header: 'Status', value: r => r.status }, { header: 'Payment', value: r => r.payment_status }] }])}>{t('export_excel')}</button></div>
       <Msg error={error ?? err} />
       {can('purchases.write') && (
         <form className="card" onSubmit={submit}>
@@ -87,6 +95,7 @@ export default function PurchasesPage() {
             <Field label={t('supplier')}><select name="supplier"><option value="">—</option>
               {data?.sups.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></Field>
             <Field label={t('invoice_no')}><input name="invoice" /></Field>
+            <FileAttach bucket="receipts" label={t('attach_invoice')} onUploaded={setInvoice} />
           </div>
           <h4>{t('inventory')}</h4>
           {lines.map((l, i) => (
@@ -114,7 +123,7 @@ export default function PurchasesPage() {
           <tbody>{data?.purs.map(p => {
             const l = data.landed.find(l => l.purchase_id === p.id);
             return (
-              <tr key={p.id}><td>{p.purchase_no}</td><td>{p.purchase_date}</td><td>{p.suppliers?.name}</td><td>{p.invoice_no}</td>
+              <tr key={p.id}><td>{p.purchase_no}</td><td>{p.purchase_date}</td><td>{p.suppliers?.name}</td><td>{p.invoice_no} <FileLink bucket="receipts" path={p.invoice_path}>📎</FileLink></td>
                 <td className="r">{inr(l?.items_total)}</td><td className="r">{inr(l?.landed_total)}</td>
                 <td>{p.status === 'received' ? t('received') : t('draft')}</td><td>{t(p.payment_status as TKey)}</td>
                 <td>{can('purchases.write') && (<>

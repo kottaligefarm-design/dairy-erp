@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase';
 import { useAsync, ok } from '@/lib/useAsync';
 import { addDays, inr, num, today } from '@/lib/format';
 import { Field, Msg } from '@/components/ui';
+import { exportXlsx } from '@/lib/export';
 
 type Customer = { id: string; name: string; kind: string; default_price_per_litre: number | null };
 type Bal = { customer_id: string; billed: number; received: number; outstanding: number };
@@ -65,7 +66,12 @@ export default function SalesPage() {
 
   return (
     <>
-      <h2>{t('sales')}</h2>
+      <div className="row"><h2 style={{ margin: 0 }}>{t('sales')}</h2>
+        <button className="link" onClick={() => exportXlsx('milk-sales', [{ name: 'Milk sales', rows: data?.sales ?? [], columns: [
+          { header: 'Date', value: r => r.sale_date }, { header: 'Buyer', value: r => r.customers?.name }, { header: 'Litres', value: r => Number(r.litres) },
+          { header: 'Price/L', value: r => Number(r.price_per_litre) }, { header: 'Transport', value: r => Number(r.transport_charges) },
+          { header: 'Deductions', value: r => Number(r.other_deductions) }, { header: 'Net amount', value: r => Number(r.net_amount) },
+          { header: 'Payment', value: r => r.payment_status }] }])}>{t('export_excel')}</button></div>
       <Msg error={error ?? err} />
       <div className="grid">
         {data?.customers.map(c => {

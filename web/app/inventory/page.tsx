@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase';
 import { useAsync, ok } from '@/lib/useAsync';
 import { inr, num } from '@/lib/format';
 import { Field, Msg } from '@/components/ui';
+import { exportXlsx } from '@/lib/export';
 
 type Stock = { id: string; item_code: string; name: string; kind: string; unit: string; current_stock: number; min_stock: number;
                reorder_qty: number; below_minimum: boolean; days_to_stockout: number | null };
@@ -67,7 +68,11 @@ export default function InventoryPage() {
   const rows = (data?.stock ?? []).filter(s => kind === 'all' || s.kind === kind);
   return (
     <>
-      <h2>{t('inventory')}</h2>
+      <div className="row"><h2 style={{ margin: 0 }}>{t('inventory')}</h2>
+        <button className="link" onClick={() => exportXlsx('inventory', [{ name: 'Stock', rows: data?.stock ?? [], columns: [
+          { header: 'Code', value: r => r.item_code }, { header: 'Item', value: r => r.name }, { header: 'Type', value: r => r.kind },
+          { header: 'Stock', value: r => Number(r.current_stock) }, { header: 'Unit', value: r => r.unit }, { header: 'Minimum', value: r => Number(r.min_stock) },
+          { header: 'Days to stockout', value: r => r.days_to_stockout }] }])}>{t('export_excel')}</button></div>
       <Msg error={error ?? err} />
       {canWrite && (<>
         <form className="card form" onSubmit={addItem}>
