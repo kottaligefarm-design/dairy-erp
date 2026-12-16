@@ -1,6 +1,0 @@
-<resources>
-    <string name="app_name">Dairy Farm ERP</string>
-    <string name="hello">Toolchain test: this APK was built in the cloud sandbox.</string>
-    <string name="milk_today">Milk today (litres)</string>
-    <string name="add_litre">+1 litre</string>
-</resources>

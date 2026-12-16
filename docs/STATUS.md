@@ -17,3 +17,6 @@
 ## Sandbox notes
 - Android SDK is at `/projects/sandbox/.android-sdk` (outside git). If missing in a new sandbox, reinstall as described in `android/README.md`.
 - Source the env first: `. /projects/sandbox/android-env.sh` (outside git; recreate from `android/README.md` if missing).
+
+## Repositories
+- The Android app now lives in its own repository, `dairy-erp-android` (local copy: `/projects/sandbox/dairy-erp-android`).
