@@ -1,0 +1,134 @@
+[
+ {
+  "code": "COW-JJR-001",
+  "name": "Cow #01 (9867)",
+  "breed": "Holstein Friesian Cross (HF)",
+  "dob": "2019-07-01",
+  "price": 45000,
+  "tag": "106285509867",
+  "status": "lactating",
+  "lactation": 5,
+  "notes": "Cert S.No: 19 | Age at cert: 7.2 yrs | Color: Black & White | Horned | Pregnant: No | AIC SPK 10.09.2026 | Reference yield from inventory sheet: 16 L/day; DOB month is an estimate (day set to 01)"
+ },
+ {
+  "code": "COW-JJR-002",
+  "name": "Cow #02 (8781)",
+  "breed": "Jersey Cross (JY)",
+  "dob": "2020-01-01",
+  "price": 50000,
+  "tag": "106293338781",
+  "status": "lactating",
+  "lactation": 4,
+  "notes": "Cert S.No: 20 | Age at cert: 6.8 yrs | Color: Black & Brown | Horned | Pregnant: Yes | AIC SPK 10.09.2026 | Reference yield from inventory sheet: 16 L/day; DOB month is an estimate (day set to 01)"
+ },
+ {
+  "code": "COW-JJR-003",
+  "name": "Cow #03 (9721)",
+  "breed": "Holstein Friesian Cross (HF)",
+  "dob": "2019-12-01",
+  "price": 50000,
+  "tag": "106285509721",
+  "status": "lactating",
+  "lactation": 4,
+  "notes": "Cert S.No: 21 | Age at cert: 6.9 yrs | Color: Black & White | Horned | Pregnant: Yes | AIC SPK 10.09.2026 | Reference yield from inventory sheet: 16 L/day; DOB month is an estimate (day set to 01)"
+ },
+ {
+  "code": "COW-JJR-004",
+  "name": "Cow #04 (0018)",
+  "breed": "Holstein Friesian Cross (HF)",
+  "dob": "2020-05-01",
+  "price": 50000,
+  "tag": "106285510018",
+  "status": "lactating",
+  "lactation": 4,
+  "notes": "Cert S.No: 22 | Age at cert: 6.4 yrs | Color: Black | Horned | Pregnant: No | AIC SPK 10.09.2026 | Reference yield from inventory sheet: 16 L/day; DOB month is an estimate (day set to 01)"
+ },
+ {
+  "code": "COW-JJR-005",
+  "name": "Cow #05 (9664)",
+  "breed": "Jersey Cross (JY)",
+  "dob": "2020-06-01",
+  "price": 40000,
+  "tag": "107235839664",
+  "status": "lactating",
+  "lactation": 4,
+  "notes": "Cert S.No: 23 | Age at cert: 6.3 yrs | Color: Brown & White | Horned | Pregnant: No | AIC SPK 10.09.2026 | Reference yield from inventory sheet: 14 L/day; DOB month is an estimate (day set to 01)"
+ },
+ {
+  "code": "COW-JJR-006",
+  "name": "Cow #06 (8770)",
+  "breed": "Holstein Friesian Cross (HF)",
+  "dob": "2020-06-01",
+  "price": 50000,
+  "tag": "390095228770",
+  "status": "lactating",
+  "lactation": 4,
+  "notes": "Cert S.No: 24 | Age at cert: 6.3 yrs | Color: Black | Horned | Pregnant: No | AIC SPK 10.09.2026 | Reference yield from inventory sheet: 15 L/day; DOB month is an estimate (day set to 01)"
+ },
+ {
+  "code": "COW-JJR-007",
+  "name": "Cow #07 (9696)",
+  "breed": "Jersey Cross (JY)",
+  "dob": "2021-01-01",
+  "price": 40000,
+  "tag": "106285509696",
+  "status": "lactating",
+  "lactation": 3,
+  "notes": "Cert S.No: 25 | Age at cert: 5.8 yrs | Color: Brown | Horned | Pregnant: Yes | AIC SPK 10.09.2026 | Reference yield from inventory sheet: 14 L/day; DOB month is an estimate (day set to 01)"
+ },
+ {
+  "code": "COW-JJR-008",
+  "name": "Cow #08 (9834)",
+  "breed": "Jersey Cross (JY)",
+  "dob": "2022-01-01",
+  "price": 45000,
+  "tag": "106285509834",
+  "status": "lactating",
+  "lactation": 2,
+  "notes": "Cert S.No: 26 | Age at cert: 4.8 yrs | Color: Brown & White | Horned | Pregnant: Yes | AIC SPK 10.09.2026 | Reference yield from inventory sheet: 14 L/day; DOB month is an estimate (day set to 01)"
+ },
+ {
+  "code": "COW-JJR-009",
+  "name": "Cow #09 (8556)",
+  "breed": "Holstein Friesian Cross (HF)",
+  "dob": "2022-06-01",
+  "price": 60000,
+  "tag": "106156368556",
+  "status": "lactating",
+  "lactation": 2,
+  "notes": "Cert S.No: 27 | Age at cert: 4.3 yrs | Color: Black & White | Horned | Pregnant: No | AIC SPK 10.09.2026 | Reference yield from inventory sheet: 16 L/day; DOB month is an estimate (day set to 01)"
+ },
+ {
+  "code": "COW-JJR-010",
+  "name": "Cow #10 (9845)",
+  "breed": "Holstein Friesian Cross (HF)",
+  "dob": "2023-01-01",
+  "price": 60000,
+  "tag": "106285509845",
+  "status": "lactating",
+  "lactation": 1,
+  "notes": "Cert S.No: 28 | Age at cert: 3.8 yrs | Color: Black | Horned | Pregnant: Yes | AIC SPK 10.09.2026 | Reference yield from inventory sheet: 17 L/day; DOB month is an estimate (day set to 01)"
+ },
+ {
+  "code": "COW-JJR-011",
+  "name": "Cow #11 (3097)",
+  "breed": "Jersey Cross (JY)",
+  "dob": "2023-07-01",
+  "price": 45000,
+  "tag": "104485123097",
+  "status": "lactating",
+  "lactation": 1,
+  "notes": "Cert S.No: 29 | Age at cert: 3.2 yrs | Color: Brownish Black & White | Horned | Pregnant: No | AIC SPK 10.09.2026 | Reference yield from inventory sheet: 14 L/day; DOB month is an estimate (day set to 01)"
+ },
+ {
+  "code": "COW-JJR-012",
+  "name": "Cow #12 (3100)",
+  "breed": "Jersey Cross (JY)",
+  "dob": "2021-11-01",
+  "price": 30000,
+  "tag": "104485123100",
+  "status": "dry",
+  "lactation": 2,
+  "notes": "Cert S.No: 30 | Age at cert: 4.10 yrs | Color: Brown & Black | Horned | Pregnant: Yes | AIC SPK 10.09.2026 | Reference yield from inventory sheet: 0 L/day; DOB month is an estimate (day set to 01)"
+ }
+]
