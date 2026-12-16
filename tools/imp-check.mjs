@@ -1,0 +1,10 @@
+import { PGlite } from '@electric-sql/pglite';
+import { readFileSync, readdirSync } from 'node:fs';
+const d='../supabase/';
+const db=new PGlite();
+await db.exec(`create role authenticated nologin; create role service_role nologin; create schema auth; create table auth.users(id uuid primary key default gen_random_uuid(), email text);
+insert into auth.users(email) values ('owner@example.com'),('manager@example.com'),('worker@example.com'),('accountant@example.com');`);
+for (const f of readdirSync(d+'migrations').sort()) await db.exec(readFileSync(d+'migrations/'+f,'utf8'));
+await db.exec(readFileSync(d+'seed_farm.sql','utf8'));
+await db.exec(readFileSync(d+'import_cows.sql','utf8'));
+console.log((await db.query(`select count(*)::int n, sum(a.price)::int total, count(*) filter (where status='lactating')::int lactating, count(*) filter (where status='dry')::int dry from cows c join cow_acquisitions a on a.cow_id=c.id`)).rows[0]);
