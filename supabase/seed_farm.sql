@@ -26,6 +26,6 @@ begin
 
   -- the two milk buyers
   insert into customers(farm_id, name, kind, default_price_per_litre, payment_terms) values
-    (v_farm, 'Home', 'home', 60, 'Cash'),
+    (v_farm, 'Home', 'home', 35, 'Cash'),
     (v_farm, 'KMF Collection Centre', 'collection_centre', 42, 'Periodic settlement');
 end $$;
