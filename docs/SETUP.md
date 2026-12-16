@@ -1,0 +1,32 @@
+# Dairy Farm ERP: setup (Stage 1)
+
+## 1. Supabase project
+1. Create a project at supabase.com (choose the Mumbai region).
+2. Apply the migrations in `supabase/migrations` in order (0001 to 0007):
+   - With the CLI: `supabase link --project-ref <ref>` then `supabase db push`.
+   - Or paste each file into the SQL editor, in order.
+3. In Authentication > Users, add 4 users (owner, manager, worker, accountant) with email and password.
+4. Edit the emails in `supabase/seed_farm.sql` and run it once in the SQL editor.
+5. Authentication > Providers: disable public sign-ups (users are added by you).
+
+## 2. Web dashboard
+```
+cd web
+cp .env.example .env.local     # put your project URL and anon key
+npm install
+npm run dev                    # http://localhost:3000
+```
+Deploy: push to GitHub, import `web/` in Vercel, set the same two environment variables.
+
+## 3. Check the database rules locally
+```
+cd tools && npm install && node test-schema.mjs
+```
+This applies all migrations to an in-memory PostgreSQL and runs the business-rule and access tests.
+
+## Accounting rules built into the database
+- Buying feed adds stock at landed cost (price + shipping + loading + other + GST - discount). It is not an expense.
+- Feed consumption posts a ledger row at average cost. That is the feed expense in profit reports.
+- Manual expenses in "Feed and fodder" categories are listed but excluded from operating profit (no double counting).
+- Machinery purchase category is capital and excluded from operating profit.
+- Stock ledger and audit log cannot be edited or deleted. Corrections are new rows.
